@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Smart Hospital</title><style>
+:root{--bg:#f4f7f6;--c:#fff;--t:#16211e;--m:#62716b;--b:#dbe3e0;--a:#0b7a66;--r:#c0392b;--y:#b9770e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--oa:#fff}
+:root[data-th="dark"]{--bg:#101412;--c:#1a201d;--t:#e8eeeb;--m:#9aa8a2;--b:#2b3530;--a:#3ec9a7;--oa:#06231c;--r:#ff7b6b;--y:#e5b04a}
+:root[data-th="blue"]{--bg:#eef4fb;--c:#fff;--t:#10233a;--m:#51657d;--b:#cfdcec;--a:#1b5fb0;--oa:#fff}
+:root[data-th="green"]{--bg:#eff7ef;--c:#fff;--t:#132a17;--m:#4f6a54;--b:#cfe3d1;--a:#2e7d32;--oa:#fff}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--a);color:var(--oa);padding:12px 14px}header b{font-size:18px}header small{display:block;opacity:.85;font-size:12px}
+nav{display:flex;overflow-x:auto;background:var(--c);border-bottom:1px solid var(--b);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;color:var(--m);padding:11px 13px;font-size:14px}nav button.on{color:var(--a);border-color:var(--a);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:12px}.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px;margin-bottom:10px}.g .card{margin:0}
+h2{font-size:18px;margin:6px 0 10px}h3{font-size:15px;margin:0 0 4px}.m{color:var(--m);font-size:13px}
+input,select,textarea{width:100%;padding:9px;margin:3px 0 8px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);font:inherit}
+.r{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.cb{display:inline-flex;gap:6px;align-items:center;width:auto;margin-right:12px}.cb input{width:auto;margin:0}
+button.p,button.s{border:0;border-radius:8px;padding:9px 14px;font:inherit;font-size:14px;margin:2px 4px 2px 0}button.p{background:var(--a);color:var(--oa)}button.s{background:var(--bg);color:var(--t);border:1px solid var(--b)}button.d{background:var(--r);color:#fff;border:0;border-radius:8px;padding:9px 14px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--b);margin:2px 3px 2px 0}.ok{color:var(--a)}.no{color:var(--r)}.wn{color:var(--y)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--t);color:var(--bg);padding:11px 14px;border-radius:10px;display:none;text-align:center}
+#modal{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:flex-end;justify-content:center}#modal>div{background:var(--c);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;padding:14px}
+.sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}.sl button{padding:8px 0;border-radius:8px;border:1px solid var(--b);background:var(--bg);color:var(--t)}.sl button.on{background:var(--a);color:var(--oa)}.sl button:disabled{opacity:.4;text-decoration:line-through}
+.tk{border:2px dashed var(--a);border-radius:12px;padding:12px;text-align:center}.tk .n{font-size:34px;font-weight:700;color:var(--a)}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--b);padding:6px;text-align:left;vertical-align:top}.sc{overflow-x:auto}
+</style></head><body><header><b>🏥 Smart Hospital</b><small>DEMO DATA – For educational project purposes only.</small><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select id="sl" title="Language" style="width:auto;margin:0"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option></select><select id="st" title="Theme" style="width:auto;margin:0"><option value="light">Light</option><option value="dark">Dark</option><option value="blue">Blue Healthcare</option><option value="green">Green Healthcare</option></select></div></header>
+<nav id="nav"></nav><main id="app"></main><div id="modal"></div><div id="toast"></div><script>
+const $=i=>document.getElementById(i),SP=["Cardiology","Dermatology","Pediatrics","Neurology","Orthopedics","General Medicine","Gynecology","ENT","Ophthalmology","Dentistry"],DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],ST=["Available","Not Available","On Leave","Fully Booked"],TS={W:"WAITING",C:"CALLED",I:"IN CONSULTATION",D:"COMPLETED",X:"CANCELLED"},AS={B:"BOOKED",D:"COMPLETED",X:"CANCELLED"},FL={E:"Emergency",I:"ICU",A:"Ambulance",B:"Blood Bank",T:"24/7"},LB=["","Poor","Average","Good","Very Good","Excellent"];
+const P=(s,f)=>s.trim().split("\n").map((r,i)=>f(r.split("|"),i)),K="shms3";let D,ui={v:"home",loc:{city:"Bengaluru",area:"Hoskote",pin:"562114"},q:"",sp:"",hf:"",cmp:[],uid:null,adm:0,er:"E",at:"hosp",live:0,qd:"D1",qdate:"2026-12-02",bk:null,rv:null};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}},fee=d=>d.fee+(d.spc?200:0),mins=d=>d.spc?10:6,nm=n=>D.toks.length&&n,act=t=>"WCI".includes(t.s),user=()=>D.pats.find(p=>p.id==ui.uid),hn=i=>D.hosp[i].name,tk=n=>D.toks.find(t=>t.no==n.trim().toUpperCase());
+const ahead=t=>D.toks.filter(o=>o.di==t.di&&o.date==t.date&&o.seq<t.seq&&act(o)).length,wait=t=>act(t)?ahead(t)*mins(D.docs[t.di]):0,star=v=>"★".repeat(Math.floor(v))+"☆".repeat(5-Math.floor(v)),rt=(r,n)=>n?`${star(r)} ${r.toFixed(1)}/5 (${n})`:"No ratings";
+const distOld=(h,l)=>Math.floor((h.pin==l.pin?h.base:h.area.toLowerCase()==l.area.toLowerCase()?h.base+1.5:h.base+5+Math.abs(h.pin-l.pin)/100)*10)/10;
+const slots=d=>Array.from({length:(d.e-d.s)*2},(_,i)=>{const m=d.s*60+i*30;return String(m/60|0).padStart(2,"0")+":"+(m%60?"30":"00")});
+const taken=(di,date,sl)=>D.appts.some(a=>a.di==di&&a.date==date&&a.sl==sl&&a.s!="X");
+function book(pid,di,date,sl){const d=D.docs[di];if(d.st)throw d.name+" is currently "+(ST[d.st]||"without availability information")+".";
+if(!date)throw"Please choose a date.";if(!d.days.includes(DN[new Date(date+"T00:00").getDay()]))throw d.name+" does not consult on that day ("+d.days+").";
+if(sl==null)throw"Please choose a time slot.";if(taken(di,date,sl))throw"That slot is already booked.";
+if(D.appts.some(a=>a.pid==pid&&a.di==di&&a.date==date&&a.s=="B"))throw"You already have an appointment with this doctor on that date.";
+const p=D.pats.find(x=>x.id==pid),a={id:"A"+D.as++,pid,di,date,sl,s:"B",tk:"",dr:0,hr:0,tot:+(fee(d)*(p.age>=60?.9:1)*1.05).toFixed(2),paid:0};
+const t={no:"T"+String(D.seq).padStart(3,"0"),seq:D.seq++,aid:a.id,pid,di,date,s:"W"};a.tk=t.no;D.appts.push(a);D.toks.push(t);save();return[a,t]}
+function adv(di,date){const q=D.toks.filter(t=>t.di==di&&t.date==date),c=q.find(t=>t.s=="C"||t.s=="I");let m;
+if(c&&c.s=="I"){c.s="D";D.appts.find(a=>a.id==c.aid).s="D";m=c.no+" consultation COMPLETED"}else if(c){c.s="I";m=c.no+" is IN CONSULTATION"}
+else{const n=q.filter(t=>t.s=="W").sort((a,b)=>a.seq-b.seq)[0];if(!n)return"Queue empty – no patients waiting.";n.s="C";m="Now calling "+n.no+" ("+D.pats.find(p=>p.id==n.pid).name+")"}save();return m}
+function demoSeed(){const H=P(`Hoskote City Care Hospital|Hoskote|562114|1.2|4.3|1,6,3,7|EIABT
+Sri Sai Multispeciality Hospital|Hoskote|562114|2.8|4.0|5,3,6|EIAT
+Whitefield LifeLine Hospital|Whitefield|560066|1.5|4.7|2,7,6,8|EIABT
+Marathahalli Metro Hospital|Marathahalli|560037|2|4.4|4,8,6|EAT
+Indiranagar Green Cross Hospital|Indiranagar|560038|1|3.6|9,10,6|
+Koramangala Care Plus Hospital|Koramangala|560034|1.8|4.5|6,1,5|EIABT
+Jayanagar Sunrise Hospital|Jayanagar|560011|2.2|3.9|3,6|
+Yelahanka Lotus Hospital|Yelahanka|560064|1.7|4.1|1,6,7|EIAT
+Electronic City Medicity|Electronic City|560100|3|4.6|2,5,6,8,10|EIABT
+Hebbal Heartline Hospital|Hebbal|560024|1.1|4.8|1,4,6|EIABT
+KR Puram Community Hospital|KR Puram|560036|2.5|3.5|6,7|EA
+Mysuru Palace City Hospital|Vijayanagar|570001|1.4|4.2|6,3,1|EIABT`,(a,i)=>({name:a[0],area:a[1],pin:a[2],city:i>10?"Mysuru":"Bengaluru",base:+a[3],r:+a[4],n:20,sp:a[5].split(",").map(x=>SP[x-1]),fl:a[6],ph:"080-4000-"+(1101+i)}));
+const Dc=P(`Dr. Arun Kumar|0|MBBS, MD (Cardiology)|0|15|Mon,Wed,Fri|9|12|400|4.5|24|0|1
+Dr. Meena Rao|0|MBBS|5|8|Mon,Tue,Wed,Thu,Fri,Sat|9|13|300|4|20|0|0
+Dr. Suresh Patil|1|MBBS, MS (Orthopedics)|4|12|Tue,Thu,Sat|10|13|300|4.2|15|0|1
+Dr. Kavya Nair|1|MBBS, MD (Pediatrics)|2|9|Mon,Tue,Wed,Thu,Fri|10|14|400|4.4|20|0|0
+Dr. Rohit Sharma|2|MBBS, MD (Dermatology)|1|7|Mon,Wed,Fri|11|15|450|4.1|15|0|0
+Dr. Anita Desai|2|MBBS, MS|6|14|Tue,Thu,Sat|9|12|350|4.7|18|0|1
+Dr. Vikram Singh|3|MBBS, MD|3|18|Mon,Thu|14|17|600|4.4|16|0|1
+Dr. Priya Menon|3|MBBS, MS (ENT)|7|10|Mon,Wed,Fri,Sat|10|13|400|4.0|14|0|0
+Dr. Ramesh Gowda|4|MBBS, MS (Ophthalmology)|8|11|Tue,Wed,Thu|9|12|450|4.2|14|0|0
+Dr. Sneha Iyer|4|BDS, MDS|9|6|Mon,Tue,Thu,Fri|10|14|350|4.3|14|0|0
+Dr. Faisal Khan|5|MBBS, MD|5|13|Mon,Tue,Wed,Thu,Fri,Sat|9|13|350|4|18|0|0
+Dr. Lakshmi Bhat|6|MBBS, MD (Pediatrics)|2|16|Mon,Tue,Fri|10|13|450|3.9|14|2|0
+Dr. Naveen Reddy|7|MBBS, MD (Cardiology)|0|20|Wed,Fri|15|18|500|4.1|14|1|1
+Dr. Divya Shetty|8|MBBS, MD (Dermatology)|1|6|Mon,Tue,Thu|10|13|400|4.3|14|3|0
+Dr. Karthik Rao|9|MBBS, MD (Cardiology)|0|17|Tue,Thu,Sat|9|12|450|4.6|14|0|1
+Dr. Pooja Hegde|10|MBBS, MS (Gynecology)|6|9|Mon,Wed,Fri|10|13|350|4|14|0|0
+Dr. Mahesh Gowda|11|MBBS|5|5|Mon,Tue,Wed,Thu,Fri,Sat|9|14|250|3.8|14|0|0`,a=>({name:a[0],h:+a[1],q:a[2],sp:SP[a[3]],exp:+a[4],days:a[5],s:+a[6],e:+a[7],fee:+a[8],r:+a[9],n:+a[10],st:+a[11],spc:+a[12]}));
+const N=["Rahul Sharma|28|9876543210|Hoskote|562114|B+","Ananya Iyer|34|9876500001|Whitefield|560066|O+","Kiran Kumar|65|9876500002|Hoskote|562114|A+","Sneha Reddy|22|9876500003|Koramangala|560034|AB+","Mohammed Aman|45|9876500004|Indiranagar|560038|O-","Divya Prakash|31|9876500005|Marathahalli|560037|B-"].map((r,i)=>{r=r.split("|");return{id:"P"+(101+i),name:r[0],age:+r[1],mob:r[2],email:r[0].split(" ")[0].toLowerCase()+"@example.com",city:"Bengaluru",area:r[3],pin:r[4],bg:r[5],al:i?"None recorded":"Penicillin",hx:i?"None recorded":"Mild asthma (2019)",rx:[]}});
+D={hosp:H,docs:Dc,pats:N,appts:[],toks:[],rats:[{k:"D",i:0,p:"P102",s:5,t:"Explained my heart report very clearly."},{k:"D",i:0,p:"P103",s:4,t:"Good doctor, waiting time was a bit long."},{k:"H",i:0,p:"P102",s:4,t:"Clean hospital and friendly staff."}],seq:20,as:1001};
+["P102","P103","P104","P105","P106"].forEach((p,i)=>book(p,0,"2026-12-02",i));adv(0,"2026-12-02");adv(0,"2026-12-02");
+D.appts.push({id:"A"+D.as++,pid:"P101",di:1,date:"2026-11-25",sl:0,s:"D",tk:"",dr:0,hr:0,tot:315,paid:1});save()}
+try{D=JSON.parse(localStorage.getItem(K))}catch(e){}let FIRST=!D;if(!D)seed();
+function toast(t,bad){const e=$("toast");e.textContent=tr(t);e.style.background=bad?"#c0392b":"";e.style.color=bad?"#fff":"";e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3200)}
+const tags=h=>h.fl.split("").map(f=>`<span class="tag">${FL[f]}</span>`).join("")||'<span class="tag">No emergency dept</span>',stc=s=>s==0?"ok":s==3||s==2?"wn":"no";
+const hCard=(h,i,l)=>`<div class="card"><h3>${h.name}</h3><div class="m">${h.area}, ${h.city} – ${h.pin} · ${h.ph} (sample)</div><div>${l?`<b>${dist(h,ui.loc)} km</b> (estimated) · `:""}${rt(h.r,h.n)}</div><div class="m">${h.sp.join(", ")}</div><div>${tags(h)}</div><button class="p" data-a="docs" data-k="${i}">Doctors</button><label class="cb"><input type="checkbox" data-c="cmp" data-k="${i}" ${ui.cmp.includes(i)?"checked":""}>Compare</label><button class="s" data-a="hrev" data-k="${i}">Reviews</button></div>`;
+const dCard=(d,i)=>`<div class="card"><h3>${d.name}${d.spc?" ⭐":""}</h3><div class="m">${hn(d.h)}</div><div>${d.q} · <b>${d.sp}</b> · ${d.exp} yrs</div><div class="m">${d.days} · ${String(d.s).padStart(2,"0")}:00–${String(d.e).padStart(2,"0")}:00 · ${mins(d)} min/patient</div><div><b>₹${fee(d)}</b> · <b class="${stc(d.st)}">${ST[d.st]}</b> · ${rt(d.r,d.n)}</div><button class="p" data-a="bk" data-k="${i}" ${d.st?"disabled":""}>Book</button><button class="s" data-a="drev" data-k="${i}">Reviews</button></div>`;
+const tokCard=(t,top)=>{const d=D.docs[t.di],p=D.pats.find(x=>x.id==t.pid),c=D.toks.find(o=>o.di==t.di&&o.date==t.date&&(o.s=="C"||o.s=="I"));return`<div class="tk">${top||""}<div class="m">SMART TOKEN</div><div class="n">${t.no}</div><div><b>${p.name}</b> (${p.id}) · ${hn(d.h)}</div><div>${d.name} · ${t.date}</div><div>Now serving: <b>${c?c.no+" ("+TS[c.s]+")":"none yet"}</b></div><div>Patients ahead: <b>${act(t)?ahead(t):0}</b> · Est. wait: <b>${wait(t)} min</b></div><div>Status: <b class="${t.s=="X"?"no":t.s=="D"?"ok":"wn"}">${TS[t.s]}</b></div></div>`};
+const V={home(){const l=ui.loc,L=D.hosp.map((h,i)=>[h,i,dist(h,l)]).sort((a,b)=>a[2]-b[2]);return`<div class="card"><h2>Find hospitals near you</h2><div class="r"><div>City<input id="lc" value="${l.city}"></div><div>Area<input id="la" value="${l.area}"></div><div>PIN<input id="lp" value="${l.pin}" maxlength="6" inputmode="numeric"></div></div><button class="p" data-a="loc">Search</button><div class="m">Nearest first. Distances are estimates from sample data.</div></div>${ui.cmp.length>1?`<button class="p" data-a="go" data-k="cmp">Compare ${ui.cmp.length} selected</button>`:""}<div class="g">${L.map(x=>hCard(x[0],x[1],1)).join("")}</div>`},
+docs(){const f=D.docs.map((d,i)=>[d,i]).filter(([d])=>(!ui.q||d.name.toLowerCase().includes(ui.q.toLowerCase()))&&(!ui.sp||d.sp==ui.sp)&&(ui.hf===""||d.h==ui.hf));return`<div class="card"><h2>Search doctors</h2><div class="r"><div>Name<input data-c="q" value="${ui.q}" placeholder="e.g. Arun"></div><div>Specialization<select data-c="sp"><option value="">All</option>${SP.map(s=>`<option ${ui.sp==s?"selected":""}>${s}</option>`).join("")}</select></div><div>Hospital<select data-c="hf"><option value="">All</option>${D.hosp.map((h,i)=>`<option value="${i}" ${ui.hf===String(i)?"selected":""}>${h.name}</option>`).join("")}</select></div></div><div class="m">${f.length} doctor(s) found</div></div><div class="g">${f.map(([d,i])=>dCard(d,i)).join("")}</div>`},
+cmp(){const c=ui.cmp.map(i=>D.hosp[i]);if(c.length<2)return`<div class="card"><h2>Hospital comparison</h2>Select 2–3 hospitals using the <b>Compare</b> checkbox on the Hospitals page.</div>`;const ds=h=>D.docs.filter(d=>d.h==D.hosp.indexOf(h)),row=(l,f)=>`<tr><th>${l}</th>${c.map(h=>`<td>${f(h)}</td>`).join("")}</tr>`,fs=h=>{const x=ds(h).map(fee);return x.length?"₹"+Math.min(...x)+"–₹"+Math.max(...x):"-"};
+return`<div class="card sc"><h2>Hospital comparison</h2><table>${row("Hospital",h=>`<b>${h.name}</b>`)}${row("Distance",h=>fk(dist(h,ui.loc)))}${row("Doctors (avail/total)",h=>ds(h).filter(d=>!d.st).length+"/"+ds(h).length)}${row("Specializations",h=>h.sp.join(", "))}${row("Fees",fs)}${row("Facilities",h=>tags(h))}${row("Emergency",h=>h.fl.includes("E")?"Yes":"No")}${row("Rating",h=>rt(h.r,h.n))}</table><p>Nearest: <b>${c.slice().sort((a,b)=>dist(a,ui.loc)-dist(b,ui.loc))[0].name}</b> · Best rated: <b>${c.slice().sort((a,b)=>b.r-a.r)[0].name}</b></p><button class="s" data-a="clr">Clear</button></div>`},
+tok(){const dd=D.docs.map((d,i)=>`<option value="${i}" ${ui.qd=="D"+(i+1)?"selected":""}>${d.name}</option>`).join(""),di=+ui.qd.slice(1)-1,q=D.toks.filter(t=>t.di==di&&t.date==ui.qdate),c=q.find(t=>t.s=="C"||t.s=="I");return`<div class="card"><h2>Check token status</h2><input id="tn" placeholder="e.g. T025"><button class="p" data-a="chk">Check</button><div id="tr"></div></div><div class="card"><h2>Live doctor queue</h2><div class="r"><div>Doctor<select data-c="qd">${dd}</select></div><div>Date<input type="date" data-c="qdate" value="${ui.qdate}"></div></div><p>Now serving: <b>${c?c.no+" ("+TS[c.s]+")":"none"}</b> · Waiting: <b>${q.filter(t=>t.s=="W").length}</b></p><button class="p" data-a="adv">Call next / advance</button><label class="cb"><input type="checkbox" data-c="live" ${ui.live?"checked":""}>Auto-update queue (background timer)</label><div class="sc"><table><tr><th>Token</th><th>Patient</th><th>Status</th><th>Wait</th></tr>${q.map(t=>`<tr><td>${t.no}</td><td>${D.pats.find(p=>p.id==t.pid).name}</td><td>${TS[t.s]}</td><td>${wait(t)} min</td></tr>`).join("")||'<tr><td colspan="4" class="m">No tokens for this doctor/date. Book an appointment to generate one.</td></tr>'}</table></div></div>`},
+acc(){const u=user();if(!u)return`<div class="g"><div class="card"><h2>Patient login</h2>Patient ID<input id="li" placeholder="P101"><br>Password (your mobile number)<input id="lw" type="password" placeholder="9876543210"><button class="p" data-a="login">Login</button><div class="m">Demo: P101 / 9876543210</div></div><div class="card"><h2>Register</h2>Full name<input id="rn">Age<input id="ra" type="number"><div class="r"><div>Gender<select id="rg"><option>Male</option><option>Female</option><option>Other</option></select></div><div>Blood group<select id="rb">${["A+","A-","B+","B-","AB+","AB-","O+","O-"].map(b=>`<option>${b}</option>`).join("")}</select></div></div>Mobile (10 digits)<input id="rm" inputmode="numeric" maxlength="10">Email<input id="re" type="email">Address<input id="rd"><div class="r"><div>City<input id="rc"></div><div>Area<input id="rr"></div><div>PIN<input id="rp" maxlength="6"></div></div><button class="p" data-a="reg">Register</button></div></div>`;
+const A=D.appts.filter(a=>a.pid==u.id).reverse();return`<div class="card"><h2>Welcome, ${u.name}</h2><div class="m">${u.id} · ${u.age} yrs · ${u.mob} · ${u.email}<br>${u.area}, ${u.city} – ${u.pin} · Blood group ${u.bg}</div><button class="s" data-a="logout">Logout</button></div><div class="card"><h2>My appointments</h2>${A.map(a=>{const d=D.docs[a.di],t=tk(a.tk||"-");return`<div style="border-top:1px solid var(--b);padding:8px 0"><b>${a.id}</b> · ${d.name} · ${hn(d.h)}<br>${a.date} at ${slots(d)[a.sl]} · <b>${AS[a.s]}</b> · ₹${a.tot} ${a.paid?"(paid)":"(unpaid)"}${t?` · Token ${t.no} (${TS[t.s]})`:""}<br>${a.s=="B"?`<button class="d" data-a="cx" data-k="${a.id}">Cancel</button>${a.paid?"":`<button class="s" data-a="pay" data-k="${a.id}">Pay now</button>`}${t?`<button class="s" data-a="tkv" data-k="${t.no}">Token</button>`:""}`:""}${a.s=="D"?`${a.dr?"":`<button class="p" data-a="rate" data-k="${a.id}|d">Rate doctor</button>`}${a.hr?"":`<button class="p" data-a="rate" data-k="${a.id}|h">Rate hospital</button>`}`:""}</div>`}).join("")||'<div class="m">No appointments yet.</div>'}</div><div class="card"><h2>Medical record</h2>Allergies<input id="al" value="${u.al}">Medical history<input id="hx" value="${u.hx}"><button class="p" data-a="rec">Save record</button><h3 style="margin-top:10px">Prescriptions</h3>${u.rx.map(r=>`<div class="m">• ${r}</div>`).join("")||'<div class="m">None</div>'}<div class="m" style="margin-top:6px">Add prescription (authorized demo doctor code DOC123)</div><input id="rc1" placeholder="Doctor code"><input id="rx" placeholder="Medicines"><button class="s" data-a="rxa">Add</button><div class="m">Previous consultations: ${A.filter(a=>a.s=="D").map(a=>D.docs[a.di].name+" ("+a.date+")").join(", ")||"none"}</div></div>`},
+er(){const l=ui.loc,L=D.hosp.map((h,i)=>[h,i,dist(h,l)]).filter(([h])=>h.fl.includes("E")&&(ui.er=="E"||h.fl.includes(ui.er))).sort((a,b)=>a[2]-b[2]);return`<div class="card"><h2>🚑 Emergency hospital finder</h2><div class="m">Real national numbers: 112 (emergency), 108 (ambulance). Hospital numbers below are samples. Showing near ${l.area} (change on Hospitals page).</div>${Object.entries(FL).map(([k,v])=>`<button class="${ui.er==k?"p":"s"}" data-a="er" data-k="${k}">${k=="E"?"All emergency":v}</button>`).join("")}</div><div class="g">${L.map(([h,i,d])=>`<div class="card"><h3>${h.name}</h3><div><b>${d} km</b> · ${h.ph} (sample)</div><div>${tags(h)}</div></div>`).join("")||'<div class="card">No match.</div>'}</div>`},
+adm(){if(!ui.adm)return`<div class="card"><h2>Admin login</h2><input id="au" placeholder="Username"><input id="ap" type="password" placeholder="Password"><button class="p" data-a="alog">Login</button><div class="m">Demo: admin / admin123</div></div>`;const T={hosp:"Hospitals",doc:"Doctors",pat:"Patients",apt:"Appointments",tok:"Tokens",rate:"Ratings & feedback",rep:"Reports",data:"Data & import"};let b="";const x=ui.at,sel=(id)=>`<select id="${id}">${D.docs.map((d,i)=>`<option value="${i}">${d.name}</option>`).join("")}</select>`;
+if(x=="data")b=dataTab();if(x=="hosp")b=`<div class="g">${D.hosp.map(h=>`<div class="card"><b>${h.name}</b><div class="m">${h.area} · ${h.ph} · ${h.fl||"no ER"}</div></div>`).join("")}</div><div class="card"><h3>Add hospital</h3><input id="hn" placeholder="Name"><div class="r"><input id="ha" placeholder="Area"><input id="hp" placeholder="PIN (6 digits)"><input id="hb" placeholder="Base distance km" type="number"></div><input id="hs" placeholder="Specialization numbers e.g. 1,6"><label class="cb"><input type="checkbox" id="he">Emergency</label><label class="cb"><input type="checkbox" id="hi">ICU</label><label class="cb"><input type="checkbox" id="hm">Ambulance</label><button class="p" data-a="ahosp">Add</button></div>`;
+if(x=="doc")b=`<div class="card"><h3>Update availability / qualification</h3>${sel("ud")}<select id="us">${ST.map((s,i)=>`<option value="${i}">${s}</option>`).join("")}</select><input id="ud_d" placeholder="Days e.g. Mon,Wed"><div class="r"><input id="ud_s" type="number" placeholder="Start hr"><input id="ud_e" type="number" placeholder="End hr"><input id="ud_f" type="number" placeholder="Fee"></div><button class="p" data-a="uav">Update availability</button><input id="uq" placeholder="New qualification"><button class="s" data-a="uq">Update qualification</button></div><div class="card"><h3>Add doctor</h3><input id="dn" placeholder="Dr. Name"><select id="dh">${D.hosp.map((h,i)=>`<option value="${i}">${h.name}</option>`).join("")}</select><input id="dq" placeholder="Qualification"><select id="dsp">${SP.map(s=>`<option value="${s}">${s}</option>`).join("")}</select><div class="r"><input id="de" type="number" placeholder="Experience"><input id="dd" placeholder="Days Mon,Wed"><input id="ds" type="number" placeholder="Start hr"><input id="dend" type="number" placeholder="End hr"><input id="df" type="number" placeholder="Fee"></div><label class="cb"><input type="checkbox" id="dx">Specialist</label><button class="p" data-a="adoc">Add</button></div>`;
+if(x=="pat")b=`<div class="card sc"><table><tr><th>ID</th><th>Name</th><th>Age</th><th>Mobile</th><th>Area</th><th>Blood</th></tr>${D.pats.map(p=>`<tr><td>${p.id}</td><td>${p.name}</td><td>${p.age}</td><td>${p.mob}</td><td>${p.area}</td><td>${p.bg}</td></tr>`).join("")}</table></div>`;
+if(x=="apt")b=`<div class="card sc"><table><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th><th>Token</th></tr>${D.appts.map(a=>`<tr><td>${a.id}</td><td>${a.pid}</td><td>${D.docs[a.di].name}</td><td>${a.date} ${slots(D.docs[a.di])[a.sl]}</td><td>${AS[a.s]}</td><td>${a.tk||"-"}</td></tr>`).join("")}</table></div>`;
+if(x=="tok")b=`<div class="card"><h3>Manage tokens</h3>${sel("td")}<input id="tdt" type="date" value="${ui.qdate}"><button class="p" data-a="aadv">Call next / advance</button><input id="tc" placeholder="Token to cancel e.g. T023"><button class="d" data-a="atc">Cancel token</button></div><div class="card sc"><table><tr><th>Token</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th></tr>${D.toks.map(t=>`<tr><td>${t.no}</td><td>${t.pid}</td><td>${D.docs[t.di].name}</td><td>${t.date}</td><td>${TS[t.s]}</td></tr>`).join("")}</table></div>`;
+if(x=="rate")b=`<div class="card sc"><h3>Average ratings</h3><table>${D.docs.map(d=>`<tr><td>${d.name}</td><td>${rt(d.r,d.n)}</td></tr>`).join("")}${D.hosp.map(h=>`<tr><td>${h.name}</td><td>${rt(h.r,h.n)}</td></tr>`).join("")}</table></div><div class="card"><h3>Feedback</h3>${D.rats.map(r=>`<div class="m">${r.k=="D"?D.docs[r.i].name:hn(r.i)} · ${r.p} · ${r.s}★ ${LB[r.s]} – ${r.t}</div>`).join("")}</div>`;
+if(x=="rep"){const R=D.appts.filter(a=>a.s!="X").reduce((s,a)=>s+a.tot,0),c=(arr,f)=>arr.filter(f).length;b=`<div class="card"><h3>Summary report</h3><p>Hospitals ${D.hosp.length} · Doctors ${D.docs.length} · Patients ${D.pats.length} · Appointments ${D.appts.length} · Tokens ${D.toks.length}</p><p>Expected billing: <b>₹${R.toFixed(2)}</b></p><p>Appointments: ${Object.keys(AS).map(k=>AS[k]+" "+c(D.appts,a=>a.s==k)).join(" · ")}</p><p>Tokens: ${Object.keys(TS).map(k=>TS[k]+" "+c(D.toks,t=>t.s==k)).join(" · ")}</p><p>Doctors per specialization: ${SP.map(s=>s+" "+c(D.docs,d=>d.sp==s)).join(" · ")}</p><p>Top rated doctor: <b>${D.docs.slice().sort((a,b)=>b.r-a.r)[0].name}</b></p><button class="s" data-a="reset">Reset all demo data</button></div>`}
+return`<div class="card"><b>Admin panel</b> <button class="s" data-a="alout">Logout</button><div>${Object.entries(T).map(([k,v])=>`<button class="${x==k?"p":"s"}" data-a="at" data-k="${k}">${v}</button>`).join("")}</div></div>${b}`}};
+const NV=[["home","Hospitals"],["docs","Doctors"],["cmp","Compare"],["tok","Tokens"],["acc","My Account"],["er","Emergency"],["adm","Admin"]];
+function render0(){$("nav").innerHTML=NV.map(([k,v])=>`<button class="${ui.v==k?"on":""}" data-a="go" data-k="${k}">${v}</button>`).join("");$("app").innerHTML=V[ui.v]();const m=$("modal");m.style.display=ui.bk||ui.rv?"flex":"none";m.innerHTML=ui.bk?bkv():ui.rv?rvv():""}
+function bkv(){const b=ui.bk,d=D.docs[b.di],s=slots(d),u=user();return`<div><h2>Book appointment</h2><b>${d.name}</b> · ${hn(d.h)}<div class="m">${d.q} · ${d.days} · ₹${fee(d)}${u&&u.age>=60?" · 10% senior discount":""}</div>Date<input type="date" data-c="bkd" value="${b.date||""}"><div class="sl">${s.map((x,i)=>`<button data-a="slot" data-k="${i}" class="${b.sl==i?"on":""}" ${b.date&&taken(b.di,b.date,i)?"disabled":""}>${x}</button>`).join("")}</div><div class="m">Booked slots are disabled.</div><p><button class="p" data-a="cbk">Confirm booking</button><button class="s" data-a="xbk">Close</button></p></div>`}
+function rvv(){const r=ui.rv;if(r.out)return`<div><h2>${r.t}</h2>${r.out}<p><button class="s" data-a="xrv">Close</button></p></div>`;return`<div><h2>Rate ${r.name}</h2><select id="rs">${[5,4,3,2,1].map(n=>`<option value="${n}">${n} – ${LB[n]}</option>`).join("")}</select><input id="rt" placeholder="Your feedback"><button class="p" data-a="srate">Submit</button><button class="s" data-a="xrv">Close</button></div>`}
+const rvList=(k,i)=>D.rats.filter(r=>r.k==k&&r.i==i).map(r=>`<div class="m" style="margin:6px 0">${r.p}: ${r.s}★ ${LB[r.s]} – ${r.t}</div>`).join("")||'<div class="m">No written reviews yet.</div>',val=i=>$(i).value.trim();
+const A={go(k){ui.v=k;render();scrollTo(0,0)},loc(){const c=val("lc"),a=val("la"),p=val("lp");if(!c||!a||!/^\d{6}$/.test(p))return toast("Enter city, area and a 6-digit PIN.",1);ui.loc={city:c,area:a,pin:p};render();toast("Sorted by estimated distance from "+a)},
+docs(k){ui.hf=k;ui.v="docs";render()},clr(){ui.cmp=[];render()},hrev(k){const h=D.hosp[k];ui.rv={t:h.name,out:`<div>${rt(h.r,h.n)}</div>${rvList("H",+k)}`};render()},drev(k){const d=D.docs[k];ui.rv={t:d.name,out:`<div>Total ratings: ${d.n}<br>Average: <b>${d.r.toFixed(1)}/5</b></div>${rvList("D",+k)}`};render()},xrv(){ui.rv=null;render()},
+bk(k){if(!user()){toast("Please login or register first.",1);return A.go("acc")}ui.bk={di:+k,date:"",sl:null};render()},slot(k){ui.bk.sl=+k;render()},xbk(){ui.bk=null;render()},
+cbk(){try{const b=ui.bk,[a,t]=book(ui.uid,b.di,b.date,b.sl);ui.bk=null;ui.rv={t:"Appointment confirmed ✔",out:`<p><b>${a.id}</b> · ${D.docs[a.di].name} · ${a.date} ${slots(D.docs[a.di])[a.sl]}<br>Bill: <b>₹${a.tot}</b> (incl. 5% GST) – pay from My Account</p>${tokCard(t)}`};render()}catch(e){toast(String(e),1)}},
+chk(){const t=tk($("tn").value);$("tr").innerHTML=t?tokCard(t):'<p class="no">Invalid token – it does not exist (format T025).</p>'},tkv(k){ui.rv={t:"Token status",out:tokCard(tk(k))};render()},
+adv(){toast(adv(+ui.qd.slice(1)-1,ui.qdate));render()},aadv(){toast(adv(+val("td"),val("tdt")||ui.qdate));render()},
+atc(){const t=tk($("tc").value);if(!t)return toast("Invalid token.",1);if(!act(t)||t.s=="I")return toast("This token cannot be cancelled.",1);t.s="X";D.appts.find(a=>a.id==t.aid).s="X";save();toast("Token cancelled.");render()},
+cx(k){const a=D.appts.find(x=>x.id==k);a.s="X";const t=tk(a.tk||"-");if(t)t.s="X";save();toast("Appointment cancelled"+(a.paid?" – payment refunded":"")+".");render()},pay(k){D.appts.find(x=>x.id==k).paid=1;save();toast("Payment successful (demo).");render()},
+login(){const p=D.pats.find(x=>x.id.toLowerCase()==val("li").toLowerCase());if(!p||p.mob!=val("lw"))return toast("Invalid Patient ID or password.",1);ui.uid=p.id;toast("Welcome, "+p.name);render()},logout(){ui.uid=null;render()},
+reg(){const g=n=>val(n),e=[];if(!/^[A-Za-z. ]{2,}$/.test(g("rn")))e.push("name");const a=+g("ra");if(!(a>=1&&a<=120))e.push("age");if(!/^[6-9]\d{9}$/.test(g("rm")))e.push("mobile");if(!/^\S+@\S+\.\S+$/.test(g("re")))e.push("email");if(!g("rd")||!g("rc")||!g("rr"))e.push("address/city/area");if(!/^\d{6}$/.test(g("rp")))e.push("PIN");if(e.length)return toast("Please correct: "+e.join(", "),1);
+const id="P"+(101+D.pats.length);D.pats.push({id,name:g("rn"),age:a,mob:g("rm"),email:g("re"),city:g("rc"),area:g("rr"),pin:g("rp"),bg:$("rb").value,al:"None recorded",hx:"None recorded",rx:[]});ui.uid=id;save();toast("Registered! Your Patient ID is "+id+" (password = mobile number).");render()},
+rec(){const u=user();u.al=val("al");u.hx=val("hx");save();toast("Record saved.")},rxa(){if(val("rc1")!="DOC123")return toast("Access denied – authorized demo doctors only.",1);if(!val("rx"))return;user().rx.push(val("rx"));save();render()},
+rate(k){const[id,w]=k.split("|"),a=D.appts.find(x=>x.id==id);ui.rv={a,w,name:w=="d"?D.docs[a.di].name:hn(D.docs[a.di].h)};render()},
+srate(){const r=ui.rv,s=+$("rs").value,a=r.a;if(a.s!="D")return toast("You can rate only after a completed consultation.",1);const k=r.w=="d"?"D":"H",i=k=="D"?a.di:D.docs[a.di].h,o=k=="D"?D.docs[i]:D.hosp[i];o.r=(o.r*o.n+s)/(o.n+1);o.n++;if(k=="D")a.dr=1;else a.hr=1;D.rats.push({k,i,p:a.pid,s,t:val("rt")||"-"});save();ui.rv=null;toast("Thank you! "+s+" star(s): "+LB[s]);render()},
+er(k){ui.er=k;render()},alog(){if(val("au")=="admin"&&val("ap")=="admin123"){ui.adm=1;render()}else toast("Wrong credentials.",1)},alout(){ui.adm=0;render()},at(k){ui.at=k;render()},reset(){localStorage.removeItem(K);seed();ui.uid=null;toast("Demo data reset.");render()},
+ahosp(){const p=val("hp"),s=val("hs").split(",").map(x=>SP[x-1]).filter(Boolean);if(!val("hn")||!val("ha")||!/^\d{6}$/.test(p)||!s.length)return toast("Enter name, area, 6-digit PIN and valid specialization numbers (1–10).",1);D.hosp.push({name:val("hn"),area:val("ha"),pin:p,city:val("ha"),base:0,src:"Added by admin",upd:today(),ver:0,dt:"",type:"",r:0,n:0,sp:s,fl:($("he").checked?"EA":"")[0]?"E"+($("hi").checked?"I":"")+($("hm").checked?"A":""):"",ph:"080-4000-"+(1101+D.hosp.length)});save();toast("Hospital added.");render()},
+adoc(){const s=+val("ds"),e=+val("dend");if(!val("dn")||!val("dq")||!val("dd")||!(e>s)||!+val("df"))return toast("Fill all doctor fields (end hour must be after start hour).",1);D.docs.push({name:val("dn"),h:+$("dh").value,q:val("dq"),sp:$("dsp").value,exp:+val("de")||0,days:val("dd"),s,e,fee:+val("df"),r:0,n:0,st:0,spc:$("dx").checked?1:0});save();toast("Doctor added.");render()},
+uav(){D.docs[+$("ud").value].st=+$("us").value;save();toast("Availability updated.");render()},uq(){if(!val("uq"))return;D.docs[+$("ud").value].q=val("uq");save();toast("Qualification updated.");render()}};
+/* ===== UPGRADE v2 ===== */
+function seed(){D={hosp:[],docs:[],pats:[],appts:[],toks:[],rats:[],seq:20,as:1001};save()}
+const DCs={"Bengaluru Urban":[12.97,77.59],"Bengaluru Rural":[13.25,77.71],"Bagalkot":[16.18,75.70],"Ballari":[15.14,76.92],"Belagavi":[15.85,74.50],"Bidar":[17.91,77.52],"Chamarajanagar":[11.93,76.94],"Chikkaballapur":[13.43,77.73],"Chikkamagaluru":[13.32,75.77],"Chitradurga":[14.23,76.40],"Dakshina Kannada":[12.91,74.86],"Davanagere":[14.47,75.92],"Dharwad":[15.46,75.01],"Gadag":[15.43,75.63],"Hassan":[13.00,76.10],"Haveri":[14.79,75.40],"Kalaburagi":[17.33,76.83],"Kodagu":[12.42,75.74],"Kolar":[13.14,78.13],"Koppal":[15.35,76.15],"Mandya":[12.52,76.90],"Mysuru":[12.30,76.65],"Raichur":[16.21,77.36],"Ramanagara":[12.72,77.28],"Shivamogga":[13.93,75.57],"Tumakuru":[13.34,77.10],"Udupi":[13.34,74.75],"Uttara Kannada":[14.81,74.13],"Vijayapura":[16.83,75.71],"Vijayanagara":[15.27,76.39],"Yadgir":[16.77,77.14]};
+const CT=Object.assign({},DCs,{"Bengaluru":[12.97,77.59],"Hoskote":[13.07,77.80],"Mangaluru":[12.91,74.86],"Hubballi":[15.36,75.12],"Hubli":[15.36,75.12],"Mysore":[12.30,76.65],"Karwar":[14.81,74.13],"Madikeri":[12.42,75.74],"Hosapete":[15.27,76.39],"Devanahalli":[13.25,77.71],"Nelamangala":[13.10,77.39],"Doddaballapura":[13.30,77.54],"Tumkur":[13.34,77.10],"Shimoga":[13.93,75.57],"Belgaum":[15.85,74.50],"Gulbarga":[17.33,76.83],"Bellary":[15.14,76.92],"Bijapur":[16.83,75.71],"Davangere":[14.47,75.92],"Manipal":[13.35,74.79]});
+const TY=["Government","Private","District Hospital","Taluk Hospital","Community Health Centre","Primary Health Centre","Medical College Hospital","Specialty Hospital"];
+ui.f={rad:25,sort:"near"};ui.loc=null;ui.mr=0;
+const hv=(a,b,c,d)=>{const r=x=>x*Math.PI/180,q=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(q))};
+function dist(h,l){return h.lat!=null&&l&&l.lat!=null?Math.round(hv(l.lat,l.lon,h.lat,h.lon)*10)/10:9999}
+const fk=d=>d>=9999?"n/a":d+" km",today=()=>new Date().toISOString().slice(0,10),txm=(h,l)=>{const q=String(l.label).toLowerCase();return[h.city,h.area,h.dt,h.pin].some(x=>{x=x&&String(x).toLowerCase();return x&&(x==q||(q.length>=4&&x.includes(q)))})};
+function nearestDC(a,o){let b="",bd=1e9;for(const k in DCs){const d=hv(a,o,DCs[k][0],DCs[k][1]);if(d<bd){bd=d;b=k}}return b}
+function near(f=ui.f){const l=ui.loc,R=+f.rad;return D.hosp.map((h,i)=>[h,i,dist(h,l)]).filter(([h,i,d])=>{if((f.dt&&h.dt!=f.dt)||(f.ty&&h.type!=f.ty)||(f.sp&&!(h.sp||[]).includes(f.sp)))return 0;for(const x of"EIBAT")if(f[x]&&!(h.fl||"").includes(x))return 0;if(!l)return 1;if(l.m)return l.c?String(h.city).toLowerCase()==l.label.toLowerCase():txm(h,l);if(l.lat!=null&&d<9999)return !R||d<=R;return txm(h,l)}).sort((a,b)=>f.sort=="rate"?b[0].r-a[0].r:f.sort=="name"?a[0].name.localeCompare(b[0].name):a[2]-b[2])}
+const tg2=h=>(h.fl||"")?tags(h):'<span class="tag">Facilities not provided</span>';
+const hc2old=(h,i,d)=>`<div class="card"><h3>${h.name}${h.demo?" · DEMO":""}</h3><div><span class="tag">${h.type||"Type not provided"}</span><span class="tag ${h.ver?"ok":"wn"}">${h.ver?"Verified":"Unverified"}</span></div><div class="m">${h.addr||h.area||""}${h.area&&h.addr?", "+h.area:""}${h.city?", "+h.city:""}${h.dt?" · "+h.dt+(h.dtx?"~":""):""}${h.pin?" – "+h.pin:""}</div><div class="m">${h.ph||"<span>Phone not provided</span>"}</div><div>${d<9999?`<b>${d} km</b> · `:""}${rt(h.r,h.n)}</div><div class="m">${(h.sp||[]).join(", ")}</div><div>${tg2(h)}</div><div class="m"><span>Source</span>: ${h.src||"-"} · <span>Updated</span>: ${h.upd||"-"}</div><button class="p" data-a="docs" data-k="${i}">Doctors</button><label class="cb"><input type="checkbox" data-c="cmp" data-k="${i}" ${ui.cmp.includes(i)?"checked":""}>Compare</label><button class="s" data-a="hrev" data-k="${i}">Reviews</button><button class="s" data-a="map" data-k="${i}">Map & directions</button></div>`;
+const sel2=(c,v,opts,all)=>`<select data-c="${c}"><option value="">${all}</option>${opts.map(o=>`<option value="${o}" ${v==o?"selected":""}>${o}</option>`).join("")}</select>`;
+V.home=()=>{const l=ui.loc,f=ui.f,L=near(),ck=(x,t)=>`<label class="cb"><input type="checkbox" data-c="f_${x}" ${f[x]?"checked":""}>${t}</label>`;
+return`<div class="card"><h2>Find hospitals near you</h2><input id="lq" value="${l?l.label:""}" placeholder="Location (area, city, district or PIN)"><div><button class="p" data-a="loc">Search</button><button class="s" data-a="geo">📍 Use my current location</button></div><div class="r"><div><span>Radius</span><select data-c="f_rad">${[5,10,25,50,100,0].map(x=>`<option value="${x}" ${f.rad==x?"selected":""}>${x?x+" km":"Any"}</option>`).join("")}</select></div><div><span>District</span>${sel2("f_dt",f.dt,Object.keys(DCs),"All")}</div><div><span>Type</span>${sel2("f_ty",f.ty,TY,"All")}</div><div><span>Specialization</span>${sel2("f_sp",f.sp,SP,"All")}</div><div><span>Sort</span><select data-c="f_sort"><option value="near" ${f.sort=="near"?"selected":""}>Nearest first</option><option value="rate" ${f.sort=="rate"?"selected":""}>Highest rated</option><option value="name" ${f.sort=="name"?"selected":""}>Hospital name</option></select></div></div>${ck("E","Emergency")}${ck("I","ICU")}${ck("B","Blood Bank")}${ck("A","Ambulance")}<div class="m">${l?"<span>Near</span>: "+l.label+(l.lat!=null?" ("+l.lat.toFixed(3)+", "+l.lon.toFixed(3)+")":""):"<span>Choose a location to filter by distance.</span>"} · <span>Distances are straight-line from coordinates (approximate).</span></div></div>
+${!D.hosp.length?`<div class="card"><b>No hospital data loaded yet.</b><div class="m">This directory shows only records imported from permitted datasets (data.gov.in NHD, ABDM Health Facility Registry, OpenStreetMap). An administrator can import them in Admin → Data & import.</div></div>`:L.length?`<div class="m"><b>${L.length}</b> <span>hospital(s) found</span> · ${D.hosp.length} <span>records in directory (may be incomplete)</span></div><div class="g">${L.map(([h,i,d])=>hc2(h,i,d)).join("")}</div>`:`<div class="card">No hospitals found for this location and filters. Try a larger radius or another location.</div>`}${ui.cmp.length>1?`<button class="p" data-a="go" data-k="cmp">Compare ${ui.cmp.length}</button>`:""}`};
+V.er=()=>{const L=near({rad:ui.f.rad,sort:"near",E:1,[ui.er]:1});return`<div class="card"><h2>Emergency hospital finder</h2><div class="m">112 (emergency) · 108 (ambulance)</div>${Object.entries(FL).map(([k,v])=>`<button class="${ui.er==k?"p":"s"}" data-a="er" data-k="${k}">${k=="E"?"Emergency":v}</button>`).join("")}<div class="m">${ui.loc?"<span>Near</span>: "+ui.loc.label+" · "+(ui.f.rad?ui.f.rad+" km":"Any"):"<span>Choose a location to filter by distance.</span>"}</div></div><div class="g">${L.map(([h,i,d])=>hc2(h,i,d)).join("")||'<div class="card">No hospitals found for this location and filters. Try a larger radius or another location.</div>'}</div>`};
+const dc2=(d,i)=>{const av=d.st==-1||d.st==null;return`<div class="card"><h3>${d.name}${d.demo?" · DEMO":""}</h3><div class="m">${hn(d.h)}</div><div><span>Qualification</span>: <span>${d.q||"Not provided"}</span> · <span>Specialization</span>: <span>${d.sp||"Not provided"}</span>${d.exp?` · <span>Experience</span>: ${d.exp} yrs`:""}</div><div class="m"><span>Registration no.</span>: <span>${d.reg||"Not provided"}</span></div><div><span>Fee</span>: ${d.fee?"₹"+fee(d):"<span>Not provided</span>"} · ${rt(d.r,d.n)}</div><div>${av?'<b class="wn">Availability information not currently provided.</b>':`<b class="${stc(d.st)}">${ST[d.st]}</b> · ${d.days}`}</div><button class="p" data-a="bk" data-k="${i}" ${av||d.st?"disabled":""}>Book</button><button class="s" data-a="drev" data-k="${i}">Reviews</button></div>`};
+V.docs=()=>{const f=D.docs.map((d,i)=>[d,i]).filter(([d])=>(!ui.q||d.name.toLowerCase().includes(ui.q.toLowerCase()))&&(!ui.sp||d.sp==ui.sp)&&(ui.hf===""||d.h==ui.hf)&&(!ui.mr||(d.n&&d.r>=ui.mr)));return`<div class="card"><h2>Search doctors</h2><div class="r"><div><span>Name</span><input data-c="q" value="${ui.q}"></div><div><span>Specialization</span>${sel2("sp",ui.sp,SP,"All")}</div><div><span>Hospital</span><select data-c="hf"><option value="">All</option>${D.hosp.map((h,i)=>`<option value="${i}" ${ui.hf===String(i)?"selected":""}>${h.name}</option>`).join("")}</select></div><div><span>Minimum rating</span><select data-c="mr"><option value="0">All</option>${[4.5,4,3,2].map(x=>`<option value="${x}" ${ui.mr==x?"selected":""}>${x}★+</option>`).join("")}</select></div></div><div class="m">${f.length} <span>doctor(s) found</span></div></div><div class="g">${f.map(([d,i])=>dc2(d,i)).join("")||'<div class="card">No doctors in the directory yet. Administrators can import doctor records or add them (Admin).</div>'}</div>`};
+const dd5=(k,i)=>{const c=[0,0,0,0,0,0];D.rats.filter(r=>r.k==k&&r.i==i).forEach(r=>c[r.s]++);return[5,4,3,2,1].map(s=>`<div class="m">${s}★ <span style="display:inline-block;height:8px;width:${c[s]*24}px;max-width:60%;background:var(--a);border-radius:4px"></span> ${c[s]}</div>`).join("")};
+A.hrev=k=>{const h=D.hosp[k];ui.rv={t:h.name,out:`<div>${rt(h.r,h.n)}</div>${dd5("H",+k)}${rvList("H",+k)}`};render()};
+A.drev=k=>{const d=D.docs[k];ui.rv={t:d.name,out:`<div>Total ratings: ${d.n} · Average: <b>${d.n?d.r.toFixed(1):"-"}/5</b></div>${dd5("D",+k)}${rvList("D",+k)}`};render()};
+A.loc=()=>{const q=val("lq");if(!q)return toast("Enter a location.",1);const r=resolve(q);ui.loc=r||{label:q};if(!r)toast("Location not recognised – only exact text matches will be shown.",1);render()};
+A.geo=()=>{const no=()=>toast("Location permission denied – use manual search.",1);if(!navigator.geolocation)return no();toast("Locating…");navigator.geolocation.getCurrentPosition(p=>{const a=p.coords.latitude,o=p.coords.longitude,b=Object.keys(CT).reduce((m,k)=>hv(a,o,CT[k][0],CT[k][1])<hv(a,o,CT[m][0],CT[m][1])?k:m);ui.loc={lat:a,lon:o,label:b};ui.v="home";render();const d=Math.round(hv(a,o,CT[b][0],CT[b][1]));if(d>150)toast("You appear to be outside Karnataka (nearest known city "+b+", "+d+" km).",1)},no,{timeout:10000})};
+A.map=k=>{const h=D.hosp[k],u=ui.loc&&ui.loc.lat!=null?ui.loc:null;if(h.lat==null){ui.rv={t:h.name,out:"<p>Coordinates are not available for this record.</p>"};return render()}const P=[[h.lat,h.lon,"#0b7a66"]].concat(u?[[u.lat,u.lon,"#c0392b"]]:[]),la=P.map(p=>p[0]),lo=P.map(p=>p[1]),mn=Math.min(...la),mx=Math.max(...la),ml=Math.min(...lo),xl=Math.max(...lo),X=p=>20+(xl>ml?(p[1]-ml)/(xl-ml)*260:130),Y=p=>130-(mx>mn?(p[0]-mn)/(mx-mn)*110:55),g=`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lon}${u?`&origin=${u.lat},${u.lon}`:""}`,o=`https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lon}#map=16/${h.lat}/${h.lon}`;
+ui.rv={t:h.name,out:`<svg viewBox="0 0 300 150" style="width:100%;background:var(--bg);border:1px solid var(--b);border-radius:10px">${u?`<line x1="${X(P[1])}" y1="${Y(P[1])}" x2="${X(P[0])}" y2="${Y(P[0])}" stroke="var(--m)" stroke-dasharray="4"/><circle cx="${X(P[1])}" cy="${Y(P[1])}" r="7" fill="#c0392b"/><text x="${X(P[1])+9}" y="${Y(P[1])+4}" font-size="11" fill="currentColor">You</text>`:""}<circle cx="${X(P[0])}" cy="${Y(P[0])}" r="7" fill="#0b7a66"/><text x="${X(P[0])+9}" y="${Y(P[0])+4}" font-size="11" fill="currentColor">🏥</text></svg><p>${u?"<b>"+dist(h,u)+" km</b> (approximate, straight line)<br>":""}${h.lat.toFixed(4)}, ${h.lon.toFixed(4)}</p><p><a href="${g}" target="_blank" rel="noopener">Get directions (Google Maps)</a><br><a href="${o}" target="_blank" rel="noopener">Open in OpenStreetMap</a></p><div class="m">Schematic map: map tiles cannot load inside this hosted page, so full maps open in a new tab. No API key is needed for these links.</div>`};render()};
+/* ---- data import ---- */
+const al={name:["hospitalname","name","facilityname"],dt:["district","districtname"],st:["state","statename"],city:["city","town","village","taluk","subdistrict"],area:["area","locality"],pin:["pincode","pin","postcode","postalcode"],addr:["address","fulladdress"],ph:["telephone","phone","mobile","contact","contactnumber"],lat:["latitude","lat"],lon:["longitude","lon","lng","long"],type:["hospitalcategory","category","type","facilitytype","ownership"],spec:["specialties","specialities","specialization","specializations"],em:["emergency","emergencyservices"],icu:["icu"],bb:["bloodbank"],amb:["ambulance"]};
+function csv(t){const rows=[];let r=[],c="",q=0;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=x}else if(x=='"')q=1;else if(x==","){r.push(c);c=""}else if(x=="\n"||x=="\r"){if(x=="\r"&&t[i+1]=="\n")i++;r.push(c);c="";rows.push(r);r=[]}else c+=x}if(c||r.length){r.push(c);rows.push(r)}return rows}
+function rec(o){const nk=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,""),g=k=>{for(const n of al[k]){const f=Object.keys(o).find(x=>nk(x)==n);if(f&&o[f]!=null&&String(o[f]).trim())return String(o[f]).trim()}return""},yes=s=>/^(y|yes|true|1)$/i.test(s);const name=g("name");if(name.length<3)return null;if(g("st")&&!/karnataka/i.test(g("st")))return{out:1};
+let lat=parseFloat(g("lat")),lon=parseFloat(g("lon"));if(!(lat>=11.5&&lat<=18.5&&lon>=74&&lon<=78.7)){lat=null;lon=null}const dn=nk(g("dt")),city=g("city")||g("area");let dt=Object.keys(DCs).find(k=>nk(k)==dn)||"",dtx=0;if(!dt&&lat!=null){dt=nearestDC(lat,lon);dtx=1}
+const ty=g("type"),T=/medical college/i.test(ty)?"Medical College Hospital":/district/i.test(ty)?"District Hospital":/taluk|taluka/i.test(ty)?"Taluk Hospital":/chc|community/i.test(ty)?"Community Health Centre":/phc|primary/i.test(ty)?"Primary Health Centre":/special/i.test(ty)?"Specialty Hospital":/govt|government|public/i.test(ty)?"Government":/private/i.test(ty)?"Private":"";
+const pin=g("pin").replace(/\s/g,""),sp=g("spec").split(/[;,|]/).map(s=>SP.find(x=>x.toLowerCase()==s.trim().toLowerCase())).filter(Boolean);
+return{name,dt,dtx,city:city,area:g("area"),pin:/^\d{6}$/.test(pin)?pin:"",addr:g("addr"),ph:g("ph"),lat,lon,type:T,sp,fl:(yes(g("em"))?"E":"")+(yes(g("icu"))?"I":"")+(yes(g("amb"))?"A":"")+(yes(g("bb"))?"B":"")}}
+const hk=h=>h.name.toLowerCase().replace(/[^a-z0-9]/g,"")+"|"+(h.pin||(h.lat!=null?h.lat.toFixed(3)+","+h.lon.toFixed(3):h.city||""));
+function imp(rows,docs,sr,dt,v){const R={add:0,dup:0,bad:0,out:0,dd:0,dbad:0},seen=new Set(D.hosp.map(hk));rows.forEach(o=>{const r=rec(o);if(!r){R.bad++;return}if(r.out){R.out++;return}const k=hk(r);if(seen.has(k)){R.dup++;return}seen.add(k);Object.assign(r,{src:sr,upd:dt,ver:v?1:0,r:0,n:0,base:0});D.hosp.push(r);R.add++});
+docs.forEach(d=>{const hi=D.hosp.findIndex(h=>h.name.toLowerCase()==String(d.hospital||"").toLowerCase());if(!d.name||hi<0||D.docs.some(x=>x.name==d.name&&x.h==hi)){R.dbad++;return}D.docs.push({name:d.name,h:hi,q:d.qualification||"",sp:d.specialization||"",exp:+d.experience||0,reg:d.registration||"",fee:+d.fee||0,days:"",s:0,e:0,r:0,n:0,st:-1,spc:0})&&R.dd++});save();return R}
+A.imp=()=>{const f=$("imf").files[0];if(!f)return toast("Choose a file first.",1);const sr=val("isr")||f.name,dt=$("idt").value||today(),v=$("iv").checked,fr=new FileReader();fr.onload=()=>{try{const t=fr.result.trim();let rows,docs=[];if(/\.json$/i.test(f.name)||"{[".includes(t[0])){const j=JSON.parse(t);rows=Array.isArray(j)?j:j.hospitals||j.elements||[];docs=j.doctors||[];rows=rows.map(e=>e.tags?{name:e.tags.name,city:e.tags["addr:city"],pin:e.tags["addr:postcode"],phone:e.tags.phone,lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),type:e.tags.operator_type||"",emergency:e.tags.emergency,address:e.tags["addr:full"]||e.tags["addr:street"]}:e)}else{const c=csv(t),hd=c[0];rows=c.slice(1).filter(r=>r.length>1).map(r=>Object.fromEntries(hd.map((k,i)=>[k,r[i]||""])))}
+const R=imp(rows,docs,sr,dt,v);ui.rv={t:"Import report",out:`<p>Hospitals added: <b>${R.add}</b><br>Duplicates skipped: ${R.dup}<br>Invalid (no name): ${R.bad}<br>Not Karnataka: ${R.out}<br>Doctors added: ${R.dd} · skipped: ${R.dbad}</p>`};render()}catch(e){toast("Could not read file: "+e.message,1)}};fr.readAsText(f)};
+const dataTab=()=>{const by={};D.hosp.forEach(h=>{const k=h.dt||"Unknown";by[k]=(by[k]||0)+1});const up=D.hosp.map(h=>h.upd||"").sort().pop()||"-";return`<div class="card"><h3>Hospital data</h3><p><b>${D.hosp.length}</b> records · <span>Verified</span> ${D.hosp.filter(h=>h.ver).length} · <span>Unverified</span> ${D.hosp.filter(h=>!h.ver).length} · Doctors ${D.docs.length} · <span>Updated</span>: ${up}</p><div class="m">${Object.entries(by).map(([k,v])=>k+": "+v).join(" · ")||"No data yet"}</div><div class="m">The directory only contains records you import and may be incomplete.</div></div><div class="card"><h3>Import dataset (CSV or JSON)</h3><div class="m">data.gov.in National Hospital Directory CSV, ABDM Health Facility Registry export, OpenStreetMap Overpass JSON, or JSON {hospitals:[],doctors:[]}. Only Karnataka records with a name are kept; duplicates are skipped. Re-import a newer file any time to update.</div><input type="file" id="imf" accept=".csv,.json"><input id="isr" placeholder="Source name (e.g. data.gov.in NHD)"><input id="idt" type="date" value="${today()}"><label class="cb"><input type="checkbox" id="iv">Official dataset (mark verified)</label><button class="p" data-a="imp">Import</button></div><div class="card"><button class="s" data-a="demo">Load fictional demo records (testing only)</button><button class="d" data-a="clr2">Clear all data</button></div>`};
+A.demo=()=>{loadDemo();ui.uid=null;toast("Fictional demo records loaded (login P101 / 9876543210).");render()};A.clr2=()=>{seed();ui.uid=null;ui.cmp=[];ui.loc=null;toast("All data cleared.");render()};
+A.uav=()=>{const d=D.docs[+$("ud").value],st=+$("us").value,ds=val("ud_d"),s=+val("ud_s"),e=+val("ud_e");if(st==0&&!d.days&&!(ds&&e>s))return toast("Enter the days and start/end hours provided by the hospital.",1);if(ds&&e>s)Object.assign(d,{days:ds,s,e});if(+val("ud_f"))d.fee=+val("ud_f");d.st=st;save();toast("Availability updated.");render()};
+/* ---- language & theme ---- */
+const DI={};`Hospitals|ಆಸ್ಪತ್ರೆಗಳು|अस्पताल
+Doctors|ವೈದ್ಯರು|डॉक्टर
+Compare|ಹೋಲಿಸಿ|तुलना करें
+Tokens|ಟೋಕನ್‌ಗಳು|टोकन
+My Account|ನನ್ನ ಖಾತೆ|मेरा खाता
+Emergency|ತುರ್ತು ಸೇವೆ|आपातकाल
+Admin|ನಿರ್ವಾಹಕ|एडमिन
+Search|ಹುಡುಕಿ|खोजें
+Book|ಬುಕ್ ಮಾಡಿ|बुक करें
+Cancel|ರದ್ದುಮಾಡಿ|रद्द करें
+Reviews|ವಿಮರ್ಶೆಗಳು|समीक्षाएँ
+Login|ಲಾಗಿನ್|लॉगिन
+Logout|ಲಾಗೌಟ್|लॉगआउट
+Register|ನೋಂದಣಿ|पंजीकरण
+Close|ಮುಚ್ಚಿ|बंद करें
+Submit|ಸಲ್ಲಿಸಿ|जमा करें
+Add|ಸೇರಿಸಿ|जोड़ें
+Import|ಆಮದು|आयात
+Clear|ತೆರವುಗೊಳಿಸಿ|साफ़ करें
+Check|ಪರಿಶೀಲಿಸಿ|जाँचें
+Pay now|ಈಗ ಪಾವತಿಸಿ|अभी भुगतान करें
+Name|ಹೆಸರು|नाम
+Age|ವಯಸ್ಸು|आयु
+Gender|ಲಿಂಗ|लिंग
+Male|ಪುರುಷ|पुरुष
+Female|ಮಹಿಳೆ|महिला
+Other|ಇತರೆ|अन्य
+Blood group|ರಕ್ತದ ಗುಂಪು|रक्त समूह
+Mobile (10 digits)|ಮೊಬೈಲ್ (10 ಅಂಕೆ)|मोबाइल (10 अंक)
+Email|ಇಮೇಲ್|ईमेल
+Address|ವಿಳಾಸ|पता
+City|ನಗರ|शहर
+Area|ಪ್ರದೇಶ|क्षेत्र
+PIN|ಪಿನ್|पिन
+Date|ದಿನಾಂಕ|तारीख
+Status|ಸ್ಥಿತಿ|स्थिति
+Token|ಟೋಕನ್|टोकन
+Patient|ರೋಗಿ|मरीज़
+Doctor|ವೈದ್ಯರು|डॉक्टर
+Hospital|ಆಸ್ಪತ್ರೆ|अस्पताल
+District|ಜಿಲ್ಲೆ|ज़िला
+Type|ಪ್ರಕಾರ|प्रकार
+Specialization|ವಿಭಾಗ|विशेषज्ञता
+Medical record|ವೈದ್ಯಕೀಯ ದಾಖಲೆ|मेडिकल रिकॉर्ड
+Allergies|ಅಲರ್ಜಿಗಳು|एलर्जी
+Prescriptions|ಔಷಧ ಚೀಟಿಗಳು|प्रिस्क्रिप्शन
+WAITING|ಕಾಯುತ್ತಿದೆ|प्रतीक्षा में
+CALLED|ಕರೆಯಲಾಗಿದೆ|बुलाया गया
+IN CONSULTATION|ಸಮಾಲೋಚನೆಯಲ್ಲಿ|परामर्श में
+COMPLETED|ಪೂರ್ಣಗೊಂಡಿದೆ|पूर्ण
+CANCELLED|ರದ್ದಾಗಿದೆ|रद्द
+BOOKED|ಬುಕ್ ಆಗಿದೆ|बुक किया गया
+Available|ಲಭ್ಯ|उपलब्ध
+Not Available|ಲಭ್ಯವಿಲ್ಲ|अनुपलब्ध
+On Leave|ರಜೆಯಲ್ಲಿ|अवकाश पर
+Fully Booked|ಸಂಪೂರ್ಣ ಬುಕ್ ಆಗಿದೆ|पूरी तरह बुक
+Poor|ಕಳಪೆ|खराब
+Average|ಸರಾಸರಿ|औसत
+Good|ಒಳ್ಳೆಯದು|अच्छा
+Very Good|ತುಂಬಾ ಒಳ್ಳೆಯದು|बहुत अच्छा
+Excellent|ಅತ್ಯುತ್ತಮ|उत्कृष्ट
+ICU|ಐಸಿಯು|आईसीयू
+Ambulance|ಆಂಬ್ಯುಲೆನ್ಸ್|एम्बुलेंस
+Blood Bank|ರಕ್ತ ನಿಧಿ|ब्लड बैंक
+No ratings|ರೇಟಿಂಗ್ ಇಲ್ಲ|कोई रेटिंग नहीं
+Patients ahead|ಮುಂದಿರುವ ರೋಗಿಗಳು|आगे के मरीज़
+Est. wait|ಅಂದಾಜು ಕಾಯುವ ಸಮಯ|अनुमानित प्रतीक्षा
+Now serving|ಈಗ ಸೇವೆಯಲ್ಲಿ|अभी सेवा में
+SMART TOKEN|ಸ್ಮಾರ್ಟ್ ಟೋಕನ್|स्मार्ट टोकन
+Check token status|ಟೋಕನ್ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ|टोकन स्थिति जाँचें
+Live doctor queue|ವೈದ್ಯರ ಲೈವ್ ಸರತಿ|डॉक्टर की लाइव कतार
+Call next / advance|ಮುಂದಿನದನ್ನು ಕರೆಯಿರಿ|अगला बुलाएँ
+Patient login|ರೋಗಿ ಲಾಗಿನ್|मरीज़ लॉगिन
+Admin login|ನಿರ್ವಾಹಕ ಲಾಗಿನ್|एडमिन लॉगिन
+Admin panel|ನಿರ್ವಾಹಕ ಫಲಕ|एडमिन पैनल
+My appointments|ನನ್ನ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳು|मेरी अपॉइंटमेंट
+Appointments|ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳು|अपॉइंटमेंट
+Patients|ರೋಗಿಗಳು|मरीज़
+Reports|ವರದಿಗಳು|रिपोर्ट
+Ratings & feedback|ರೇಟಿಂಗ್ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ|रेटिंग और फीडबैक
+Data & import|ಡೇಟಾ ಮತ್ತು ಆಮದು|डेटा और आयात
+Book appointment|ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಬುಕ್ ಮಾಡಿ|अपॉइंटमेंट बुक करें
+Confirm booking|ಬುಕಿಂಗ್ ದೃಢೀಕರಿಸಿ|बुकिंग की पुष्टि करें
+Search doctors|ವೈದ್ಯರನ್ನು ಹುಡುಕಿ|डॉक्टर खोजें
+Hospital comparison|ಆಸ್ಪತ್ರೆ ಹೋಲಿಕೆ|अस्पताल तुलना
+Emergency hospital finder|ತುರ್ತು ಆಸ್ಪತ್ರೆ ಹುಡುಕಾಟ|आपातकालीन अस्पताल खोज
+Find hospitals near you|ನಿಮ್ಮ ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗಳನ್ನು ಹುಡುಕಿ|अपने पास के अस्पताल खोजें
+📍 Use my current location|📍 ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ|📍 मेरा वर्तमान स्थान उपयोग करें
+Location (area, city, district or PIN)|ಸ್ಥಳ (ಪ್ರದೇಶ, ನಗರ, ಜಿಲ್ಲೆ ಅಥವಾ ಪಿನ್)|स्थान (क्षेत्र, शहर, ज़िला या पिन)
+Radius|ವ್ಯಾಪ್ತಿ|दायरा
+Any|ಯಾವುದೇ|कोई भी
+All|ಎಲ್ಲಾ|सभी
+Sort|ವಿಂಗಡಣೆ|क्रमबद्ध
+Nearest first|ಹತ್ತಿರದ ಮೊದಲು|निकटतम पहले
+Highest rated|ಹೆಚ್ಚು ರೇಟಿಂಗ್|सर्वाधिक रेटिंग
+Hospital name|ಆಸ್ಪತ್ರೆ ಹೆಸರು|अस्पताल का नाम
+Minimum rating|ಕನಿಷ್ಠ ರೇಟಿಂಗ್|न्यूनतम रेटिंग
+Map & directions|ನಕ್ಷೆ ಮತ್ತು ದಿಕ್ಕುಗಳು|मानचित्र और दिशा-निर्देश
+Get directions (Google Maps)|ದಿಕ್ಕುಗಳನ್ನು ಪಡೆಯಿರಿ (ಗೂಗಲ್ ಮ್ಯಾಪ್ಸ್)|दिशा-निर्देश पाएँ (गूगल मैप्स)
+Open in OpenStreetMap|ಓಪನ್‌ಸ್ಟ್ರೀಟ್‌ಮ್ಯಾಪ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ|ओपनस्ट्रीटमैप में खोलें
+Verified|ಪರಿಶೀಲಿಸಲಾಗಿದೆ|सत्यापित
+Unverified|ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ|असत्यापित
+Source|ಮೂಲ|स्रोत
+Updated|ನವೀಕರಿಸಲಾಗಿದೆ|अपडेट
+Near|ಹತ್ತಿರ|पास
+Phone not provided|ಫೋನ್ ಒದಗಿಸಿಲ್ಲ|फ़ोन उपलब्ध नहीं
+Type not provided|ಪ್ರಕಾರ ಒದಗಿಸಿಲ್ಲ|प्रकार उपलब्ध नहीं
+Facilities not provided|ಸೌಲಭ್ಯಗಳ ಮಾಹಿತಿ ಇಲ್ಲ|सुविधाओं की जानकारी नहीं
+hospital(s) found|ಆಸ್ಪತ್ರೆಗಳು ಸಿಕ್ಕಿವೆ|अस्पताल मिले
+doctor(s) found|ವೈದ್ಯರು ಸಿಕ್ಕಿದ್ದಾರೆ|डॉक्टर मिले
+Qualification|ಅರ್ಹತೆ|योग्यता
+Experience|ಅನುಭವ|अनुभव
+Registration no.|ವೈದ್ಯಕೀಯ ನೋಂದಣಿ ಸಂಖ್ಯೆ|चिकित्सा पंजीकरण संख्या
+Not provided|ಒದಗಿಸಿಲ್ಲ|उपलब्ध नहीं
+Fee|ಶುಲ್ಕ|शुल्क
+Availability information not currently provided.|ಲಭ್ಯತೆಯ ಮಾಹಿತಿ ಪ್ರಸ್ತುತ ಒದಗಿಸಲಾಗಿಲ್ಲ.|उपलब्धता की जानकारी वर्तमान में उपलब्ध नहीं है।
+No hospitals found for this location and filters. Try a larger radius or another location.|ಈ ಸ್ಥಳ ಮತ್ತು ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಆಸ್ಪತ್ರೆಗಳು ಸಿಕ್ಕಿಲ್ಲ. ದೊಡ್ಡ ವ್ಯಾಪ್ತಿ ಅಥವಾ ಬೇರೆ ಸ್ಥಳ ಪ್ರಯತ್ನಿಸಿ.|इस स्थान और फ़िल्टर के लिए कोई अस्पताल नहीं मिला। बड़ा दायरा या दूसरा स्थान आज़माएँ।
+No hospital data loaded yet.|ಇನ್ನೂ ಆಸ್ಪತ್ರೆ ಡೇಟಾ ಲೋಡ್ ಆಗಿಲ್ಲ.|अभी तक कोई अस्पताल डेटा लोड नहीं हुआ।
+Choose a location to filter by distance.|ದೂರದ ಆಧಾರದ ಮೇಲೆ ಫಿಲ್ಟರ್ ಮಾಡಲು ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ.|दूरी के आधार पर फ़िल्टर करने के लिए स्थान चुनें।
+Distances are straight-line from coordinates (approximate).|ದೂರಗಳು ನಿರ್ದೇಶಾಂಕಗಳಿಂದ ನೇರ ರೇಖೆಯ ಅಂದಾಜು.|दूरी निर्देशांकों से सीधी रेखा का अनुमान है।
+records in directory (may be incomplete)|ಡೈರೆಕ್ಟರಿಯಲ್ಲಿ ದಾಖಲೆಗಳು (ಅಪೂರ್ಣವಿರಬಹುದು)|डायरेक्टरी में रिकॉर्ड (अधूरे हो सकते हैं)
+Karnataka hospital directory · data comes from imported datasets only|ಕರ್ನಾಟಕ ಆಸ್ಪತ್ರೆ ಡೈರೆಕ್ಟರಿ · ಆಮದು ಮಾಡಿದ ಡೇಟಾಸೆಟ್‌ಗಳಿಂದ ಮಾತ್ರ ಮಾಹಿತಿ|कर्नाटक अस्पताल डायरेक्टरी · डेटा केवल आयातित डेटासेट से
+Light|ಲೈಟ್|लाइट
+Dark|ಡಾರ್ಕ್|डार्क
+Blue Healthcare|ನೀಲಿ ಆರೋಗ್ಯ|ब्लू हेल्थकेयर
+Green Healthcare|ಹಸಿರು ಆರೋಗ್ಯ|ग्रीन हेल्थकेयर
+min|ನಿಮಿಷ|मिनट
+yrs|ವರ್ಷ|वर्ष
+km|ಕಿಮೀ|किमी
+That slot is already booked.|ಆ ಸ್ಲಾಟ್ ಈಗಾಗಲೇ ಬುಕ್ ಆಗಿದೆ.|वह स्लॉट पहले से बुक है।
+Please choose a date.|ದಯವಿಟ್ಟು ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ.|कृपया तारीख चुनें।
+Please choose a time slot.|ದಯವಿಟ್ಟು ಸಮಯದ ಸ್ಲಾಟ್ ಆಯ್ಕೆಮಾಡಿ.|कृपया समय स्लॉट चुनें।
+Invalid Patient ID or password.|ಅಮಾನ್ಯ ರೋಗಿ ಐಡಿ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್.|अमान्य मरीज़ आईडी या पासवर्ड।
+Please login or register first.|ದಯವಿಟ್ಟು ಮೊದಲು ಲಾಗಿನ್ ಅಥವಾ ನೋಂದಣಿ ಮಾಡಿ.|कृपया पहले लॉगिन या पंजीकरण करें।
+Queue empty – no patients waiting.|ಸರತಿ ಖಾಲಿ – ಯಾವ ರೋಗಿಯೂ ಕಾಯುತ್ತಿಲ್ಲ.|कतार खाली – कोई मरीज़ प्रतीक्षा में नहीं।
+Wrong credentials.|ತಪ್ಪು ರುಜುವಾತುಗಳು.|गलत क्रेडेंशियल।
+Payment successful (demo).|ಪಾವತಿ ಯಶಸ್ವಿ (ಡೆಮೊ).|भुगतान सफल (डेमो)।
+Location permission denied – use manual search.|ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ – ಕೈಯಾರೆ ಹುಡುಕಿ.|स्थान अनुमति अस्वीकृत – मैन्युअल खोज उपयोग करें।
+Enter a location.|ಸ್ಥಳವನ್ನು ನಮೂದಿಸಿ.|स्थान दर्ज करें।
+Invalid token – it does not exist (format T025).|ಅಮಾನ್ಯ ಟೋಕನ್ – ಅದು ಅಸ್ತಿತ್ವದಲ್ಲಿಲ್ಲ (ರೂಪ T025).|अमान्य टोकन – यह मौजूद नहीं है (प्रारूप T025)।
+You can rate only after a completed consultation.|ಪೂರ್ಣಗೊಂಡ ಸಮಾಲೋಚನೆಯ ನಂತರ ಮಾತ್ರ ರೇಟ್ ಮಾಡಬಹುದು.|पूर्ण परामर्श के बाद ही रेटिंग दे सकते हैं।`.split("\n").forEach(r=>{const a=r.split("|");DI[a[0]]={kn:a[1],hi:a[2]}});
+const pref=(()=>{try{return JSON.parse(localStorage.getItem("shpref"))||{}}catch(e){return{}}})();let L=pref.l||"en",TH=pref.th||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+function tr(s){if(L=="en"||!s)return s;if(DI[s]&&DI[s][L])return DI[s][L];const m=s.match(/^([\s·:–,.()\d]*)([\s\S]*?)([\s·:–,.()]*)$/),v=DI[m[2]];return v&&v[L]?m[1]+v[L]+m[3]:s}
+function applyLang(r){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.__o===undefined)n.__o=n.data;const t=tr(n.__o);if(t!==n.data)n.data=t}r.querySelectorAll("[placeholder]").forEach(e=>{if(!e.__p)e.__p=e.placeholder;e.placeholder=tr(e.__p)});document.documentElement.lang=L}
+DI["You have already rated this appointment."]={kn:"ಈ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗೆ ನೀವು ಈಗಾಗಲೇ ರೇಟ್ ಮಾಡಿದ್ದೀರಿ.",hi:"आप इस अपॉइंटमेंट को पहले ही रेटिंग दे चुके हैं।"};
+const srate0=A.srate;A.srate=()=>{const r=ui.rv;if(r&&r.a&&(r.w=="d"?r.a.dr:r.a.hr))return toast("You have already rated this appointment.",1);srate0()};
+function render(){render0();applyLang(document.body)}
+function setPref(){document.documentElement.dataset.th=TH;try{localStorage.setItem("shpref",JSON.stringify({l:L,th:TH}))}catch(e){}$("sl").value=L;$("st").value=TH}
+$("sl").onchange=e=>{L=e.target.value;setPref();render()};$("st").onchange=e=>{TH=e.target.value;setPref()};setPref();
+/* ---- Karnataka DEMO hospital directory (fictional) ---- */
+TY.push("Multispeciality");
+const GC=[["Bengaluru","Bengaluru Urban",12.97,77.59,"560001","Indiranagar|Jayanagar|Whitefield|Yelahanka|Malleshwaram"],["Mysuru","Mysuru",12.30,76.65,"570001","Vijayanagar|Kuvempunagar|Hebbal|Bogadi|Saraswathipuram"],["Mangaluru","Dakshina Kannada",12.91,74.86,"575001","Kadri|Bejai|Hampankatta|Surathkal|Kankanady"],["Hubballi","Dharwad",15.36,75.12,"580020","Vidyanagar|Keshwapur|Gokul Road|Unkal|Navanagar"],["Dharwad","Dharwad",15.46,75.01,"580001","Saptapur|Jubilee Circle|Kelageri|Hosayellapur|Vidyagiri"],["Belagavi","Belagavi",15.85,74.50,"590001","Tilakwadi|Camp|Shahapur|Udyambag|Sadashiv Nagar"],["Shivamogga","Shivamogga",13.93,75.57,"577201","Vinobanagar|Savalanga Road|Gopala|Durgigudi|Ashoka Nagar"],["Davanagere","Davanagere",14.47,75.92,"577001","P.J. Extension|Nijalingappa Layout|Hadadi Road|Bapuji Nagar|MCC B Block"],["Tumakuru","Tumakuru",13.34,77.10,"572101","Sadashiva Nagar|Siddaganga Extension|Batawadi|Kyathasandra|Gokula"],["Hassan","Hassan",13.00,76.10,"573201","Salagame Road|BM Road|Hemavathi Nagar|Sathyamangala|Vidyanagar"],["Udupi","Udupi",13.34,74.75,"576101","Manipal|Kunjibettu|Malpe|Brahmagiri|Ambalpady"],["Ballari","Ballari",15.14,76.92,"583101","Cowl Bazaar|Brucepet|Gandhinagar|Rukmini Nagar|Parvathi Nagar"],["Kalaburagi","Kalaburagi",17.33,76.83,"585101","Sedam Road|Jewargi Road|Mahaveer Nagar|Super Market|Station Road"],["Vijayapura","Vijayapura",16.83,75.71,"586101","Athani Road|Gol Gumbaz Road|Solapur Road|Ibrahimpur|Station Bazaar"]];
+const CITIES=GC.map(c=>c[0]),AL2={bangalore:"Bengaluru",mysore:"Mysuru",mangalore:"Mangaluru",hubli:"Hubballi",belgaum:"Belagavi",shimoga:"Shivamogga",davangere:"Davanagere",tumkur:"Tumakuru",bellary:"Ballari",gulbarga:"Kalaburagi",bijapur:"Vijayapura"};
+function genDemo(){const BR=["Asha","Nivedita","Sanjeevini","Prarthana","Kshema"],FN=["Asha","Ravi","Meera","Kiran","Suma","Naveen","Latha","Prakash","Divya","Mohan"],LN=["Rao","Shetty","Gowda","Hegde","Patil","Naik","Kulkarni","Bhat"],QL={"General Medicine":"MBBS, MD",Pediatrics:"MBBS, MD (Pediatrics)",Gynecology:"MBBS, MS (Gynecology)",Orthopedics:"MBBS, MS (Orthopedics)",ENT:"MBBS, MS (ENT)",Cardiology:"MBBS, MD (Cardiology)",Dermatology:"MBBS, MD (Dermatology)",Neurology:"MBBS, MD (Neurology)",Ophthalmology:"MBBS, MS (Ophthalmology)",Dentistry:"BDS, MDS"},TYP=["Government","Multispeciality","Private","Multispeciality","Government"],TN=["Government Demo Hospital","Demo Multispeciality Hospital","Demo Care Hospital","Demo Super Speciality Hospital","Government Demo Community Hospital"],SPX=[[5,2,6,4,7],[6,1,0,3,4,5,7],[5,2,9],[0,3,4,5,8],[5,2,6]],FLG=["EA","EIABT","A","EIABT","EAB"],HRS=["Mon–Sat 9:00–17:00 (OPD)","24 hours","Mon–Sat 8:00–20:00","24 hours","Mon–Sat 9:00–17:00 (OPD)"],H=[],Dc=[];let i=0,j=0;
+GC.forEach((c,ci)=>c[5].split("|").forEach((ar,k)=>{const sp=SPX[k].map(x=>SP[x]);H.push({name:BR[(ci+k)%5]+" "+TN[k]+" – "+ar,area:ar,city:c[0],dt:c[1],pin:c[4],addr:(10+k*7)+", Main Road, "+ar,lat:c[2]+(k-2)*0.012,lon:c[3]+((k*7)%5-2)*0.012,type:TYP[k],sp,fl:FLG[k],ph:"000-000-"+String(1100+i),hrs:HRS[k],r:+(3.4+((i*37)%15)/10).toFixed(1),n:12+(i*13)%60,src:"DEMO DATA",upd:today(),ver:0,demo:1,base:0});
+for(let q=0;q<2;q++){const s=sp[q],g=TYP[k]=="Government";Dc.push({name:"Dr. "+FN[(j*3+ci)%10]+" "+LN[(j*5+k)%8],h:i,q:QL[s]||"MBBS",sp:s,exp:3+(j*7)%25,reg:"",fee:g?100+(j%3)*50:300+(j%5)*60,days:["Mon,Tue,Wed,Thu,Fri,Sat","Mon,Wed,Fri","Tue,Thu,Sat"][j%3],s:j%2?10:9,e:j%2?14:13,r:+(3.5+((j*29)%14)/10).toFixed(1),n:8+(j*17)%40,st:j%11==10?2:0,spc:0,demo:1});j++}i++}));return{H,Dc}}
+function loadDemo(){demoSeed();const g=genDemo();D.hosp=g.H;D.docs=g.Dc;save()}
+function resolve(q){q=q.trim();q=AL2[q.toLowerCase()]||q;const m=D.hosp.filter(h=>txm(h,{label:q})),w=m.filter(h=>h.lat!=null);if(m.length){const o={label:q,m:1,c:m.some(h=>String(h.city).toLowerCase()==q.toLowerCase())?1:0};if(w.length){o.lat=w.reduce((s,h)=>s+h.lat,0)/w.length;o.lon=w.reduce((s,h)=>s+h.lon,0)/w.length}return o}const c=Object.keys(CT).find(k=>k.toLowerCase()==q.toLowerCase());return c?{lat:CT[c][0],lon:CT[c][1],label:c}:null}
+function hc2(h,i,d){const ds=D.docs.filter(x=>x.h==i),fs=ds.filter(x=>x.fee).map(fee),dm=h.demo?" <span>demo</span>":"";return`<div class="card"><h3>${h.name}</h3><div>${h.demo?'<span class="tag wn">DEMO</span>':""}<span class="tag">${h.type?"<span>"+h.type+"</span>":"<span>Type not provided</span>"}</span>${h.demo?"":`<span class="tag ${h.ver?"ok":"wn"}">${h.ver?"Verified":"Unverified"}</span>`}</div><div class="m">${h.addr||h.area||""}${h.city?", "+h.city:""}${h.dt?" · "+h.dt+(h.dtx?"~":""):""}${h.pin?" – "+h.pin:""}</div><div>${d<9999?`<b>${d} km</b> · `:""}<span>Rating</span>: ${rt(h.r,h.n)}${dm}</div><div class="m"><span>Departments</span>: ${(h.sp||[]).join(", ")||"-"}</div><div class="m"><span>Available doctors</span>: ${ds.filter(x=>x.st==0).map(x=>x.name).slice(0,4).join(", ")||"-"}${dm}</div><div class="m"><span>Consultation fee</span>: ${fs.length?"₹"+Math.min(...fs)+"–₹"+Math.max(...fs):"-"}${dm} · <span>Opening hours</span>: ${h.hrs||"-"}</div><div class="m"><span>Contact</span>: ${h.ph||"<span>Phone not provided</span>"}${dm}</div><div>${tg2(h)}</div><div class="m"><span>Source</span>: ${h.src||"-"} · <span>Updated</span>: ${h.upd||"-"}</div><button class="p" data-a="docs" data-k="${i}">Doctors</button><label class="cb"><input type="checkbox" data-c="cmp" data-k="${i}" ${ui.cmp.includes(i)?"checked":""}>Compare</label><button class="s" data-a="hrev" data-k="${i}">Reviews</button><button class="s" data-a="map" data-k="${i}">Map & directions</button></div>`}
+const ban=()=>D.hosp.some(h=>h.demo)?`<div class="card" style="border-color:var(--y)"><b>DEMO DATA – For educational project purposes only.</b><div class="m">Fictional hospitals, doctors, phone numbers and ratings.</div></div>`:"",chips=()=>`<div class="m"><span>Quick select</span></div><div style="margin-bottom:8px">${CITIES.map(c=>`<button class="${ui.loc&&ui.loc.label==c?"p":"s"}" data-a="pick" data-k="${c}">${c}</button>`).join("")}</div>`;
+const home1=V.home,docs1=V.docs,er1=V.er;V.home=()=>ban()+home1().replace('<div class="r"><div><span>Radius</span>',chips()+'<div class="r"><div><span>Radius</span>');V.docs=()=>ban()+docs1();V.er=()=>ban()+er1();
+A.pick=k=>{ui.loc=resolve(k)||{label:k};render()};A.reset=()=>{loadDemo();ui.uid=null;ui.cmp=[];toast("Demo data reset.");render()};
+$("app").addEventListener("change",e=>{if(e.target.id=="lq")A.loc()});$("app").addEventListener("keydown",e=>{if(e.target.id=="lq"&&e.key=="Enter")A.loc()});
+Object.assign(DI,{"DEMO DATA – For educational project purposes only.":{kn:"ಡೆಮೊ ಡೇಟಾ – ಶೈಕ್ಷಣಿಕ ಯೋಜನೆಯ ಉದ್ದೇಶಗಳಿಗೆ ಮಾತ್ರ.",hi:"डेमो डेटा – केवल शैक्षिक परियोजना उद्देश्यों के लिए।"},"Fictional hospitals, doctors, phone numbers and ratings.":{kn:"ಕಾಲ್ಪನಿಕ ಆಸ್ಪತ್ರೆಗಳು, ವೈದ್ಯರು, ಫೋನ್ ಸಂಖ್ಯೆಗಳು ಮತ್ತು ರೇಟಿಂಗ್‌ಗಳು.",hi:"काल्पनिक अस्पताल, डॉक्टर, फ़ोन नंबर और रेटिंग।"},Departments:{kn:"ವಿಭಾಗಗಳು",hi:"विभाग"},"Available doctors":{kn:"ಲಭ್ಯವಿರುವ ವೈದ್ಯರು",hi:"उपलब्ध डॉक्टर"},"Consultation fee":{kn:"ಸಮಾಲೋಚನೆ ಶುಲ್ಕ",hi:"परामर्श शुल्क"},"Opening hours":{kn:"ಕಾರ್ಯನಿರ್ವಹಣೆ ಸಮಯ",hi:"खुलने का समय"},Contact:{kn:"ಸಂಪರ್ಕ",hi:"संपर्क"},Rating:{kn:"ರೇಟಿಂಗ್",hi:"रेटिंग"},demo:{kn:"ಡೆಮೊ",hi:"डेमो"},DEMO:{kn:"ಡೆಮೊ",hi:"डेमो"},Government:{kn:"ಸರ್ಕಾರಿ",hi:"सरकारी"},Private:{kn:"ಖಾಸಗಿ",hi:"निजी"},Multispeciality:{kn:"ಬಹುವಿಶೇಷ",hi:"बहु-विशेषता"},"24 hours":{kn:"24 ಗಂಟೆ",hi:"24 घंटे"},"Quick select":{kn:"ತ್ವರಿತ ಆಯ್ಕೆ",hi:"त्वरित चयन"}});
+/* ===== END UPGRADE ===== */
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.k)});
+document.addEventListener("change",e=>{const c=e.target.dataset.c;if(!c)return;const v=e.target.type=="checkbox"?(e.target.checked?"1":""):e.target.value;if(c=="cmp"){const i=+e.target.dataset.k;if(e.target.checked){if(ui.cmp.length>=3){e.target.checked=false;return toast("Compare up to 3 hospitals.",1)}ui.cmp.push(i)}else ui.cmp=ui.cmp.filter(x=>x!=i);return render()}
+if(c=="bkd"){ui.bk.date=v;ui.bk.sl=null}else if(c=="qd")ui.qd="D"+(+v+1);else if(c=="live"){ui.live=e.target.checked?1:0}else if(c.startsWith("f_"))ui.f[c.slice(2)]=v;else ui[c]=v;render()});
+setInterval(()=>{if(ui.live&&ui.v=="tok"){adv(+ui.qd.slice(1)-1,ui.qdate);render()}},2500);if(FIRST)loadDemo();if(!ui.loc&&D.hosp.length)ui.loc=resolve("Bengaluru");render();
+</script></body></html>
